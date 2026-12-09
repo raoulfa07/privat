@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Textilausschreibungen Fristenboard</title>
+<meta name="claude:search" content="Fristenboard für öffentliche Textilausschreibungen in Deutschland: alle offenen Verfahren mit Auftraggeber, Produktgruppe, Menge, Produktionsvorgabe, Passung, Frist und Hürden. Man filtert nach Passung, Menge und Produktgruppe, sucht im Volltext, merkt sich Verfahren und sieht die Fristen auf einer Zeitleiste. Schlichte Tabelle in Schwarz, Weiß und Stahlgrau mit farbigen Passungsmarken, ähnlich einem Ausschreibungsmonitor oder Tender-Tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: Arbeitswerkzeug für Vertrieb und Angebotsteam, dicht und ruhig
+   IDEA ein Fristenboard wie im Leitstand: was läuft wann ab, was passt
+   PICTURE Zeitleiste der nächsten Wochen, jedes Verfahren ein Punkt am echten Fristdatum, farbig nach Passung
+   COLOUR weiß/stahl #d5dbe0, Tinte schwarz, gut #0b8a52, prüfen #c98500, eher nicht stahlgrau, Alarmrot #e8251a für Länderausschluss
+   TYPE Inter Tight 700 + Inter
+   LAYOUT Titel und Kennzahlen oben, Zeitleiste volle Breite, Filterleiste, dann Liste; am Handy alles gestapelt */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121518);--panel:light-dark(#eef1f3,#1b1f23);--steel:light-dark(#d5dbe0,#2c333a);--ink:light-dark(#0c0d0f,#eef1f3);--mute:light-dark(#5b646c,#9aa4ad);--line:light-dark(#dfe3e7,#2a3036);--gut:light-dark(#0b8a52,#2fc283);--pruef:light-dark(#b87800,#f0b43c);--eher:light-dark(#8a949c,#6f7a83);--red:light-dark(#d81f14,#ff5a4f);--focus:light-dark(#0c0d0f,#ffffff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+header{padding:28px 0 18px}
+h1{font:700 clamp(30px,4.4vw,44px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{color:var(--mute);margin:8px 0 0;font-size:15px}
+.sub a{color:inherit}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:20px}
+.kpi{background:var(--bg);padding:12px 14px;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.kpi:hover{background:var(--panel)}
+.kpi b{display:block;font:700 30px/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:13px}
+.kpi.gut b{color:var(--gut)}.kpi.pruef b{color:var(--pruef)}.kpi.red b{color:var(--red)}
+.band{background:var(--panel);border-block:1px solid var(--line);padding:18px 0 10px;margin-top:22px}
+.band h2{font:600 15px/1.3 Inter,sans-serif;margin:0 0 6px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.band h2 small{font-weight:400;color:var(--mute);font-size:13px}
+.fig{position:relative;height:190px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig svg text{font:13px Inter,sans-serif;fill:var(--mute)}
+.fig .dot{cursor:pointer}
+.fig .dot:hover,.fig .dot.on{stroke:var(--ink);stroke-width:2.5}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.row1{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=search],select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--steel);border-radius:8px;padding:9px 12px;min-height:44px}
+input[type=search]{flex:1 1 260px}
+select{flex:0 1 auto;max-width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--steel);border-radius:999px;padding:0 13px;min-height:36px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .n{opacity:.6;margin-left:4px;font-variant-numeric:tabular-nums}
+.sep{width:1px;background:var(--line);margin:0 4px}
+.count{margin:14px 0 4px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:14px}
+.btn{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--steel);border-radius:8px;padding:0 14px;min-height:40px;cursor:pointer}
+.list{list-style:none;margin:0 0 24px;padding:0}
+.item{border-bottom:1px solid var(--line);display:grid;grid-template-columns:7.5em minmax(0,1fr) 11em 9em 44px;gap:14px;padding:14px 0;align-items:start}
+.item.flash{animation:fl 1.4s ease-out}
+@keyframes fl{from{background:color-mix(in srgb,var(--pruef) 22%,transparent)}to{background:transparent}}
+.when b{display:block;font:700 20px/1.15 "Inter Tight",Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.when span{display:block;font-size:13px;color:var(--mute);white-space:nowrap}
+.when .soon{color:var(--red);font-weight:600}
+.what .t{font-weight:600;font-size:16px;line-height:1.35}
+.what .t a{color:inherit;text-decoration-color:var(--steel);text-underline-offset:3px}
+.what .t a:hover{text-decoration-color:currentColor}
+.what .a{color:var(--mute);font-size:14px;margin-top:2px}
+.what .p{margin-top:4px;font-size:14px;color:var(--mute)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:12.5px;line-height:1;padding:5px 8px;border-radius:5px;background:var(--panel);color:var(--mute);white-space:nowrap}
+.tag.red{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);font-weight:600}
+.tag.new{background:var(--ink);color:var(--bg);font-weight:600}
+.tag.chg{background:color-mix(in srgb,var(--pruef) 18%,transparent);color:var(--pruef);font-weight:600}
+.qty .k{font-weight:600;text-transform:none}
+.qty .m{font-size:13.5px;color:var(--mute);margin-top:2px}
+.fit{display:inline-flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap}
+.fit i{width:10px;height:10px;border-radius:50%;flex:none}
+.fit-gut i{background:var(--gut)}.fit-prüfen i{background:var(--pruef)}.fit-eher i{background:var(--eher)}
+.fitwhy{font-size:13.5px;color:var(--mute);margin-top:2px}
+.star{width:44px;height:44px;border:0;background:none;cursor:pointer;color:var(--steel);font-size:22px;line-height:1;border-radius:8px}
+.star[aria-pressed=true]{color:var(--pruef)}
+.star:hover{background:var(--panel)}
+.more{grid-column:2 / -1;font-size:14px}
+.more summary{cursor:pointer;color:var(--mute);width:max-content;max-width:100%}
+.more dl{display:grid;grid-template-columns:10em minmax(0,1fr);gap:6px 14px;margin:10px 0 0;padding:12px 14px;background:var(--panel);border-radius:8px}
+.more dt{color:var(--mute)}.more dd{margin:0}
+.more dd.red{color:var(--red);font-weight:600}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+.past{opacity:.55}
+.notes{display:grid;gap:10px;margin:8px 0 40px}
+.notes details{border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.notes summary{cursor:pointer;font-weight:600}
+.notes p{margin:10px 0 0;max-width:80ch;white-space:pre-line}
+.notes ul{margin:10px 0 0;padding-left:20px}
+footer{color:var(--mute);font-size:13px;padding:0 0 40px}
+.err{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);padding:12px 14px;border-radius:8px;margin-top:16px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.tools{position:static}.item{grid-template-columns:6.5em minmax(0,1fr) 44px}.qty,.fitc{grid-column:2 / 3}.star{grid-column:3;grid-row:1}.more{grid-column:1 / -1}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.item{grid-template-columns:minmax(0,1fr) 44px;gap:6px 10px}.when{display:flex;gap:10px;align-items:baseline}.when b{font-size:17px}.what,.qty,.fitc{grid-column:1}.star{grid-column:2;grid-row:1}.more dl{grid-template-columns:minmax(0,1fr)}.more dt{margin-top:6px}.fig{height:170px}.sep{display:none}}
+@media(prefers-reduced-motion:reduce){.item.flash{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 id="title">Textilausschreibungen Deutschland</h1>
+  <p class="sub" id="stand">Lade die aktuelle Recherche …</p>
+  <div class="kpis" id="kpis"></div>
+  <div id="err"></div>
+</header>
+</div>
+<section class="band" aria-labelledby="tl-h">
+  <div class="wrap">
+    <h2 id="tl-h"><span>Fristen der nächsten Wochen</span><small id="tl-note"></small></h2>
+    <div class="fig"><svg id="tl" role="img" aria-label="Zeitleiste der Fristen"></svg></div>
+    <div class="legend"><span><i style="background:var(--gut)"></i>gut</span><span><i style="background:var(--pruef)"></i>prüfen</span><span><i style="background:var(--eher)"></i>eher nicht</span><span><i style="background:transparent;border:2px solid var(--red)"></i>Länderausschluss</span></div>
+  </div>
+</section>
+<div class="tools">
+  <div class="wrap">
+    <div class="row1">
+      <input type="search" id="q" placeholder="Suche: Auftraggeber, Produkt, TED-Nr., Hürde …" aria-label="Suche">
+      <select id="kat" aria-label="Produktgruppe"><option value="">Alle Produktgruppen</option></select>
+      <select id="sort" aria-label="Sortierung">
+        <option value="frist">Sortiert nach Frist</option>
+        <option value="passung">Nach Passung, dann Frist</option>
+        <option value="menge">Nach Menge, dann Frist</option>
+        <option value="neu">Neue zuerst</option>
+      </select>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="count"><span id="count"></span><button class="btn" id="copy" type="button">Liste kopieren (für Excel)</button></div>
+  <ul class="list" id="list"></ul>
+  <div class="notes" id="notes"></div>
+  <footer id="foot"></footer>
+</div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('tx.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('tx.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const FIT = ['gut', 'prüfen', 'eher nicht'];
+const QTY = ['groß', 'mittel', 'klein', 'offen'];
+const fitCls = p => p === 'eher nicht' ? 'eher' : p;
+const fitColor = p => ({ 'gut': 'var(--gut)', 'prüfen': 'var(--pruef)' }[p] || 'var(--eher)');
+const DAY = 864e5;
+
+let data = null, items = [];
+const st = Object.assign({ q: '', kat: '', sort: 'frist', fit: [], qty: [], hideLA: false, onlyNew: false, onlyStar: false, showPast: false }, store.get('filter', {}));
+let stars = new Set(store.get('stars', []));
+
+const parse = s => { if (!s) return null; const [d, t] = s.split('T'); const [y, m, dd] = d.split('-').map(Number); const [h, mi] = (t || '23:59').split(':').map(Number); return new Date(y, m - 1, dd, h, mi); };
+const fmtDate = d => d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+const fmtShort = d => d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+function left(d) {
+  if (!d) return { txt: 'Frist offen', soon: false, past: false };
+  const now = new Date();
+  const days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / DAY);
+  if (d < now) return { txt: 'abgelaufen', soon: false, past: true, days };
+  const txt = days === 0 ? 'heute' : days === 1 ? 'morgen' : `in ${days} Tagen`;
+  return { txt, soon: days <= 3, past: false, days };
+}
+
+function load() {
+  fetch('data.json', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
+    data = d;
+    items = d.tenders.map(t => Object.assign({}, t, { d: parse(t.frist) }));
+    init();
+  }).catch(e => {
+    $('#stand').textContent = 'Daten konnten nicht geladen werden.';
+    $('#err').innerHTML = `<p class="err">data.json fehlt oder ist fehlerhaft (${esc(e.message)}).</p>`;
+  });
+}
+
+function init() {
+  const abgerufen = new Date(data.abgerufen);
+  $('#stand').innerHTML = `Recherche-Stand ${esc(data.stand)} · übernommen ${esc(abgerufen.toLocaleDateString('de-DE'))} · Quelle: <a href="${esc(data.quelle)}">Grok-Recherche</a> · aktualisiert Mo, Mi, Fr`;
+  const kats = [...new Set(items.map(t => t.kategorie))].sort((a, b) => a.localeCompare(b, 'de'));
+  $('#kat').innerHTML += kats.map(k => `<option>${esc(k)}</option>`).join('');
+  $('#q').value = st.q; $('#kat').value = st.kat; $('#sort').value = st.sort;
+  $('#q').addEventListener('input', e => { st.q = e.target.value; render(); });
+  $('#kat').addEventListener('change', e => { st.kat = e.target.value; render(); });
+  $('#sort').addEventListener('change', e => { st.sort = e.target.value; render(); });
+  $('#chips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const { k, v } = b.dataset;
+    if (v !== undefined) { const a = st[k]; const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); }
+    else st[k] = !st[k];
+    render();
+  });
+  $('#kpis').addEventListener('click', e => {
+    const b = e.target.closest('.kpi'); if (!b) return;
+    Object.assign(st, { fit: [], qty: [], hideLA: false, onlyNew: false, onlyStar: false, kat: '', q: '' }, JSON.parse(b.dataset.set));
+    $('#q').value = st.q; $('#kat').value = ''; render();
+  });
+  $('#list').addEventListener('click', e => {
+    const b = e.target.closest('.star'); if (!b) return;
+    const id = b.dataset.id; stars.has(id) ? stars.delete(id) : stars.add(id);
+    store.set('stars', [...stars]); render();
+  });
+  $('#copy').addEventListener('click', copy);
+  notes();
+  render();
+  const ro = new ResizeObserver(() => timeline()); ro.observe($('#tl'));
+}
+
+function filtered() {
+  const q = st.q.trim().toLowerCase();
+  let r = items.filter(t => {
+    const L = left(t.d);
+    if (L.past && !st.showPast) return false;
+    if (st.fit.length && !st.fit.includes(t.passung)) return false;
+    if (st.qty.length && !st.qty.includes(t.mengeKlasse)) return false;
+    if (st.kat && t.kategorie !== st.kat) return false;
+    if (st.hideLA && t.laenderausschluss) return false;
+    if (st.onlyNew && !t.neu) return false;
+    if (st.onlyStar && !stars.has(t.id)) return false;
+    if (q && ![t.titel, t.auftraggeber, t.produktgruppe, t.menge, t.produktion, t.passungGrund, t.huerde, t.ted, t.quelle, t.kategorie].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const fd = t => t.d ? t.d.getTime() : 9e15;
+  const by = {
+    frist: (a, b) => fd(a) - fd(b),
+    passung: (a, b) => FIT.indexOf(a.passung) - FIT.indexOf(b.passung) || fd(a) - fd(b),
+    menge: (a, b) => QTY.indexOf(a.mengeKlasse) - QTY.indexOf(b.mengeKlasse) || fd(a) - fd(b),
+    neu: (a, b) => (b.neu - a.neu) || fd(a) - fd(b),
+  };
+  return r.sort(by[st.sort] || by.frist);
+}
+
+function kpis() {
+  const open = items.filter(t => !left(t.d).past);
+  const next = open.filter(t => t.d).sort((a, b) => a.d - b.d)[0];
+  const week = open.filter(t => { const L = left(t.d); return t.d && L.days <= 7; }).length;
+  const k = [
+    ['', open.length, 'offene Verfahren', {}],
+    ['gut', open.filter(t => t.passung === 'gut').length, 'Passung gut', { fit: ['gut'] }],
+    ['pruef', open.filter(t => t.passung === 'prüfen').length, 'zu prüfen', { fit: ['prüfen'] }],
+    ['', week, 'Fristen in 7 Tagen', { sort: 'frist' }],
+    ['', open.filter(t => t.neu).length, 'neu seit letztem Stand', { onlyNew: true }],
+    ['red', open.filter(t => t.laenderausschluss).length, 'mit Länderausschluss', { q: 'LÄNDERAUSSCHLUSS' }],
+  ];
+  $('#kpis').innerHTML = k.map(([c, n, l, s]) => `<button type="button" class="kpi ${c}" data-set='${esc(JSON.stringify(s))}'><b>${n}</b><span>${esc(l)}</span></button>`).join('');
+  const g = open.filter(t => t.passung === 'gut').length;
+  $('#title').textContent = `${g} gute Treffer unter ${open.length} offenen Textilausschreibungen`;
+  if (next) $('#tl-note').textContent = `Nächste Frist: ${fmtDate(next.d)}, ${next.auftraggeber}`;
+}
+
+function chips() {
+  const open = items.filter(t => st.showPast || !left(t.d).past);
+  const c = (k, v, label, n) => `<button type="button" class="chip" data-k="${k}"${v !== null ? ` data-v="${esc(v)}"` : ''} aria-pressed="${v !== null ? st[k].includes(v) : !!st[k]}">${esc(label)}${n !== undefined ? `<span class="n">${n}</span>` : ''}</button>`;
+  $('#chips').innerHTML =
+    FIT.map(f => c('fit', f, f, open.filter(t => t.passung === f).length)).join('') + '<span class="sep"></span>' +
+    QTY.map(f => c('qty', f, 'Menge ' + f, open.filter(t => t.mengeKlasse === f).length)).join('') + '<span class="sep"></span>' +
+    c('hideLA', null, 'Länderausschluss ausblenden') + c('onlyNew', null, 'Nur neue') + c('onlyStar', null, `Gemerkt`, stars.size) + c('showPast', null, 'Abgelaufene zeigen');
+}
+
+function row(t) {
+  const L = left(t.d);
+  const tags = [];
+  if (t.neu) tags.push('<span class="tag new">neu</span>');
+  (t.aenderungen || []).forEach(a => tags.push(`<span class="tag chg">${esc(a)}</span>`));
+  if (t.laenderausschluss) tags.push('<span class="tag red">Länderausschluss</span>');
+  if (t.herstellerVorgabe) tags.push('<span class="tag red">Hersteller vorgegeben</span>');
+  if (t.teilnahmeantrag) tags.push('<span class="tag">Teilnahmeantrag</span>');
+  if (t.enthaeltTextil) tags.push('<span class="tag">Mischverfahren</span>');
+  tags.push(`<span class="tag">${esc(t.kategorie)}</span>`);
+  tags.push(`<span class="tag">${esc(t.ted ? 'TED ' + t.ted : t.quelle)}</span>`);
+  const head = t.produktgruppe || t.titel;
+  const title = t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(head)}</a>` : esc(head);
+  const orig = t.ted ? '' : `<div class="p">Ausschreibung: ${esc(t.titel)}</div>`;
+  return `<li class="item${L.past ? ' past' : ''}" id="t-${esc(t.id)}">
+    <div class="when"><b>${t.d ? esc(fmtDate(t.d)) : 'offen'}</b><span>${t.d ? esc(t.d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })) + ' Uhr' : ''}</span><span class="${L.soon ? 'soon' : ''}">${esc(L.txt)}</span></div>
+    <div class="what"><div class="t">${title}</div><div class="a">${esc(t.auftraggeber)}</div>${orig}<div class="tags">${tags.join('')}</div></div>
+    <div class="qty"><div class="k">${esc(t.mengeKlasse)}</div><div class="m">${esc(t.menge)}</div></div>
+    <div class="fitc"><span class="fit fit-${fitCls(t.passung)}"><i></i>${esc(t.passung)}</span><div class="fitwhy">${esc(t.passungGrund)}</div></div>
+    <button type="button" class="star" data-id="${esc(t.id)}" aria-pressed="${stars.has(t.id)}" aria-label="Merken" title="Merken">${stars.has(t.id) ? '★' : '☆'}</button>
+    <details class="more"><summary>Produktionsvorgabe, Hürde, Details</summary><dl>
+      <dt>Produktionsvorgabe</dt><dd class="${t.laenderausschluss ? 'red' : ''}">${esc(t.produktion)}</dd>
+      <dt>Hürde</dt><dd>${esc(t.huerde)}</dd>
+      <dt>Ausschreibung</dt><dd>${esc(t.titel)}</dd>
+      <dt>Menge</dt><dd>${esc(t.menge)}</dd>
+      <dt>Frist (Original)</dt><dd>${esc(t.fristRaw)}</dd>
+      <dt>Quelle</dt><dd>${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.quelle)}</a>` : esc(t.quelle)}</dd>
+      <dt>Erstmals gesehen</dt><dd>${esc(t.ersterStand)}</dd>
+    </dl></details>
+  </li>`;
+}
+
+function render() {
+  store.set('filter', st);
+  kpis(); chips();
+  const r = filtered();
+  $('#count').textContent = `${r.length} von ${items.filter(t => !left(t.d).past).length} offenen Verfahren`;
+  $('#list').innerHTML = r.length ? r.map(row).join('') : '<li class="empty">Keine Ausschreibung passt zu diesen Filtern.</li>';
+  timeline(r);
+}
+
+let lastRows = [];
+function timeline(r) {
+  if (r) lastRows = r;
+  const s = $('#tl'); const W = s.clientWidth, H = s.clientHeight;
+  if (!W || !data) return;
+  const now = new Date(); const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const withD = lastRows.filter(t => t.d && t.d >= t0);
+  const maxD = withD.length ? Math.max(...withD.map(t => t.d)) : t0.getTime() + 42 * DAY;
+  const span = Math.min(Math.max((maxD - t0) / DAY + 2, 21), 70);
+  const tEnd = t0.getTime() + span * DAY;
+  const m = { l: 6, r: W < 520 ? 34 : 54, t: 10, b: 28 };
+  const x = d => m.l + (Math.min(d, tEnd) - t0) / (tEnd - t0) * (W - m.l - m.r);
+  const base = H - m.b;
+  let g = `<line x1="${m.l}" x2="${W - m.r}" y1="${base}" y2="${base}" stroke="var(--steel)" stroke-width="1.5"/>`;
+  const step = W < 520 ? 14 : 7;
+  for (let i = 0; i <= span; i++) {
+    const d = new Date(t0.getTime() + i * DAY);
+    if (d.getDay() === 1) {
+      const X = x(d.getTime());
+      g += `<line x1="${X}" x2="${X}" y1="${m.t}" y2="${base}" stroke="var(--line)"/>`;
+      if ((step === 7 || Math.round(i / 7) % 2 === 0) && X > m.l + 44 && X < W - m.r - 36) g += `<text x="${X + 3}" y="${base + 18}">${esc(fmtShort(d))}</text>`;
+    }
+  }
+  g += `<text x="${m.l}" y="${base + 18}" style="fill:var(--ink);font-weight:600">heute</text>`;
+  const r0 = W < 520 ? 6 : 7; const gap = r0 * 2 + 2;
+  const cols = {};
+  const later = withD.filter(t => t.d > tEnd).length;
+  withD.filter(t => t.d <= tEnd).sort((a, b) => FIT.indexOf(a.passung) - FIT.indexOf(b.passung)).forEach(t => {
+    const X = x(t.d.getTime()); const key = Math.round(X / gap);
+    const n = cols[key] = (cols[key] || 0) + 1;
+    const Y = base - r0 - 3 - (n - 1) * gap;
+    if (Y < m.t) return;
+    const ring = t.laenderausschluss ? ` stroke="var(--red)" stroke-width="2.5"` : '';
+    g += `<circle class="dot" data-id="${esc(t.id)}" cx="${key * gap}" cy="${Y}" r="${r0}" fill="${fitColor(t.passung)}"${ring}><title>${esc(fmtDate(t.d) + ' · ' + t.auftraggeber + ': ' + t.produktgruppe + ' (' + t.passung + ')')}</title></circle>`;
+  });
+  if (later) g += `<text x="${W - m.r + 6}" y="${base - 6}" style="fill:var(--ink)">+${later}</text><text x="${W - m.r + 6}" y="${base + 18}">später</text>`;
+  s.innerHTML = g;
+  s.onclick = e => {
+    const c = e.target.closest('.dot'); if (!c) return;
+    const el = document.getElementById('t-' + c.dataset.id);
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  };
+}
+
+function notes() {
+  const parts = [];
+  if (data.intro) parts.push(`<details open><summary>Was sich laut Recherche zuletzt geändert hat</summary><p>${esc(data.intro)}</p></details>`);
+  if (data.entfernt && data.entfernt.length) parts.push(`<details><summary>Seit dem letzten Stand nicht mehr in der Liste (${data.entfernt.length})</summary><ul>${data.entfernt.map(t => `<li>${esc(t.titel)} · ${esc(t.auftraggeber)} · ${esc(t.fristRaw)}</li>`).join('')}</ul></details>`);
+  (data.schema || []).forEach(c => parts.push(`<details><summary>${esc(c.title)}</summary><p>${esc(c.text)}</p></details>`));
+  (data.notizen || []).forEach(n => parts.push(`<details><summary>${esc(n.titel)}</summary><p>${esc(n.text)}</p></details>`));
+  $('#notes').innerHTML = parts.join('');
+  $('#foot').innerHTML = `Alle Angaben stammen aus der <a href="${esc(data.quelle)}">Grok-Recherche</a> (Stand ${esc(data.stand)}), Fristen in Europe/Berlin. Merkliste und Filter bleiben nur in diesem Browser gespeichert.`;
+}
+
+function copy() {
+  const r = filtered();
+  const head = ['Frist', 'Titel', 'Auftraggeber', 'Produktgruppe', 'Kategorie', 'Mengenklasse', 'Menge', 'Produktionsvorgabe', 'Passung', 'Begründung', 'Hürde', 'Link'];
+  const clean = v => String(v ?? '').replace(/[\t\n\r]+/g, ' ');
+  const lines = [head.join('\t')].concat(r.map(t => [t.fristRaw, t.titel, t.auftraggeber, t.produktgruppe, t.kategorie, t.mengeKlasse, t.menge, t.produktion, t.passung, t.passungGrund, t.huerde, t.url].map(clean).join('\t')));
+  const b = $('#copy');
+  navigator.clipboard.writeText(lines.join('\n')).then(() => { b.textContent = `${r.length} Zeilen kopiert`; }, () => { b.textContent = 'Kopieren nicht erlaubt'; });
+  setTimeout(() => { b.textContent = 'Liste kopieren (für Excel)'; }, 2500);
+}
+
+load();
+}
+</script>
+</body>
+</html>
