@@ -147,7 +147,10 @@ function toRecord(row, section) {
   const history = prev.history || {};
   const prevIds = new Set((prev.tenders || []).map(t => t.id));
   const prevById = Object.fromEntries((prev.tenders || []).map(t => [t.id, t]));
-  const isUpdate = stand !== prev.stand;
+  const sig = require('crypto').createHash('sha1')
+    .update(JSON.stringify(tenders.map(t => [t.id, t.passung, t.passungGrund, t.fristRaw, t.menge, t.produktion, t.huerde])))
+    .digest('hex');
+  const isUpdate = stand !== prev.stand || sig !== prev.signatur;
 
   for (const t of tenders) {
     const h = history[t.id] || (history[t.id] = { ersterStand: stand, erstesMal: now });
@@ -171,6 +174,7 @@ function toRecord(row, section) {
   const out = {
     quelle: SOURCE,
     stand,
+    signatur: sig,
     abgerufen: now,
     intro: raw.intro,
     schema: raw.callouts,
